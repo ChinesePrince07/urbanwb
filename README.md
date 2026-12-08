@@ -1,7 +1,7 @@
 # Urban water balance model
 
 The `urbanwb` model is a lumped conceptual multi-reservoir hydrological model that quickly
-simulates dominant hydrological processes of an urban water system. 
+simulates dominant hydrological processes of an urban water system.
 
 The main documentation can be found at
 https://publicwiki.deltares.nl/display/AST/Urban+Water+balance+model.
@@ -12,3 +12,30 @@ original Excel version into this Python module.
 To install the package, please do "pip install -e ." with cmd in the package root directory.
 
 The model is available under the MIT license.
+
+## Git hooks
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed,
+run these commands from the repository root:
+
+```sh
+uv sync --python 3.11 --extra dev
+uv tool install prek
+prek install
+```
+
+The hooks in [prek.toml](prek.toml) run Ruff linting with safe auto-fixes, Ruff
+formatting, file-format validation, and checks for whitespace, merge conflicts,
+private keys, case conflicts, and broken symlinks. Newly added files larger
+than 500 KiB are rejected; existing files and changes to them are not checked.
+Ruff uses the project's development environment and configuration.
+
+Hooks run on staged files when committing. If a hook modifies files, review
+the changes, stage them again, and retry the commit. To check the entire
+repository manually:
+
+```sh
+prek run --all-files
+```
+
+This command can modify existing files and report pre-existing lint problems.

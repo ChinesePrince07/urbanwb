@@ -1,0 +1,40 @@
+#:schema https://www.schemastore.org/prek.json
+
+[[repos]]
+repo = "builtin"
+hooks = [
+    { id = "check-added-large-files" },
+    { id = "check-case-conflict" },
+    { id = "check-yaml" },
+    # The model's .ini configuration files are TOML, so validate them as well.
+    { id = "check-toml", types = ["text"], files = '\.(toml|ini)$' },
+    { id = "check-json" },
+    { id = "check-xml" },
+    { id = "check-symlinks" },
+    { id = "check-merge-conflict" },
+    { id = "detect-private-key" },
+    { id = "mixed-line-ending" },
+    { id = "fix-byte-order-marker" },
+    { id = "end-of-file-fixer" },
+    { id = "trailing-whitespace" },
+]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "ruff-check"
+name = "ruff check"
+entry = "uv run --frozen --extra dev ruff check --force-exclude"
+args = ["--fix"]
+language = "system"
+types_or = ["python", "pyi", "jupyter"]
+require_serial = true
+
+[[repos.hooks]]
+id = "ruff-format"
+name = "ruff format"
+entry = "uv run --frozen --extra dev ruff format --force-exclude"
+language = "system"
+types_or = ["python", "pyi", "jupyter"]
+require_serial = true
