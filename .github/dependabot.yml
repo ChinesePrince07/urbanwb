@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # Also update the transitive dependencies pinned in uv.lock.
+    allow:
+      - dependency-type: "all"
+    groups:
+      all-python-packages:
+        patterns:
+          - "*"
