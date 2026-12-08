@@ -1,0 +1,85 @@
+---
+title: Contributing
+---
+
+## Code layout
+
+`urbanwb` is a flat package without subpackages. `model.py`, `runner.py` and
+`io.py` hold the model assembly, the simulation loop, and forcing and parameter
+loading; `main.py` and `run.py` provide the command-line runs. Each
+water-balance component has its own module, such as `pavedroof.py` and
+`groundwater.py`. The parameter readers are in `read_parameter_base.py` and
+`read_parameter_measure.py`, and the water-balance checks and event analysis
+are in `waterbalance_checker.py`, `getconstants.py` and `sdf_curve.py`.
+
+## Documentation
+
+Install [Quarto](https://quarto.org/docs/get-started/) and
+[uv](https://docs.astral.sh/uv/getting-started/installation/), then build or
+preview the [Great Docs](https://posit-dev.github.io/great-docs/) site from
+the repository root:
+
+```sh
+uv sync --locked --extra docs
+uv run --locked --extra docs great-docs build
+uv run --locked --extra docs great-docs preview
+```
+
+The generated site is in `great-docs/_site/`. GitHub Actions builds the site
+on pull requests and publishes it on pushes to `main`, or when the workflow is
+run manually on `main`.
+
+## Git hooks
+
+With uv installed, run these commands from the repository root:
+
+```sh
+uv sync --python 3.11 --extra dev
+uv run prek install
+```
+
+The hooks in [prek.toml](https://github.com/Deltares-research/urbanwb/blob/main/prek.toml)
+run Ruff linting with safe auto-fixes, Ruff formatting, file-format
+validation, and checks for whitespace, merge conflicts, private keys, case
+conflicts, and broken symlinks. Newly added files larger than 500 KiB are
+rejected; existing files and changes to them are not checked. Ruff uses the
+project's development environment and configuration.
+
+Hooks run on staged files when committing. If a hook modifies files, review
+the changes, stage them again, and retry the commit. To check the entire
+repository manually:
+
+```sh
+uv run prek run --all-files
+```
+
+This command can modify existing files and report pre-existing lint problems.
+
+## Continuous integration
+
+[GitHub Actions](https://github.com/Deltares-research/urbanwb/blob/main/.github/workflows/ci.yml)
+runs on pull requests, pushes to `main`, merge queues, and manual dispatch.
+CI tests Python 3.11 and 3.15 on Linux and Python 3.15 on Windows and
+macOS, runs all prek hooks, and builds the source distribution and wheel.
+An isolated wheel installation checks that the public API and parameter tables
+are included, without importing the source checkout. Test and lint jobs
+install the locked development dependencies.
+
+Tests collect line and branch coverage using pytest-cov. The Linux/Python 3.11
+job uploads the coverage report to
+[Codecov](https://app.codecov.io/gh/Deltares-research/urbanwb) using GitHub OIDC.
+Enable the repository in Codecov before the first upload; no stored Codecov
+upload token is needed. Upload errors fail CI. To collect coverage locally:
+
+```sh
+uv run --extra dev python -m pytest --cov=urbanwb --cov-branch --cov-report=term-missing --cov-report=xml
+```
+
+The workflow uses read-only repository permissions and requires no custom
+secrets. The test jobs additionally have permission to request an OIDC identity
+token for Codecov. SonarQube integration and alignment of the legacy GitLab
+pipeline remain separate work.
+
+[Dependabot](https://github.com/Deltares-research/urbanwb/blob/main/.github/dependabot.yml)
+opens grouped pull requests each month with updates to the locked Python
+dependencies and to the GitHub Actions versions.
