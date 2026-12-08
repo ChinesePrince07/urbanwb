@@ -20,8 +20,7 @@ run these commands from the repository root:
 
 ```sh
 uv sync --python 3.11 --extra dev
-uv tool install prek
-prek install
+uv run prek install
 ```
 
 The hooks in [prek.toml](prek.toml) run Ruff linting with safe auto-fixes, Ruff
@@ -35,9 +34,33 @@ the changes, stage them again, and retry the commit. To check the entire
 repository manually:
 
 ```sh
-prek run --all-files
+uv run prek run --all-files
 ```
 
 This command can modify existing files and report pre-existing lint problems.
 
-[Dependabot](.github/dependabot.yml) opens one grouped pull request per month with updates to the locked Python dependencies.
+## Continuous integration
+
+[GitHub Actions](.github/workflows/ci.yml) runs on pull requests, pushes to
+`main`, merge queues, and manual dispatch. CI tests Python 3.11 and 3.15 on
+Linux and Python 3.15 on Windows and macOS, runs all prek hooks, and builds the
+source distribution and wheel. An isolated wheel installation checks that the
+public API and parameter tables are included, without importing the source
+checkout. Test and lint jobs install the locked development dependencies.
+
+Tests collect line and branch coverage using pytest-cov. The Linux/Python 3.11
+job uploads the coverage report to
+[Codecov](https://app.codecov.io/gh/Deltares-research/urbanwb) using GitHub OIDC.
+Enable the repository in Codecov before the first upload; no stored Codecov
+upload token is needed. Upload errors fail CI. To collect coverage locally:
+
+```sh
+uv run --extra dev python -m pytest --cov=urbanwb --cov-branch --cov-report=term-missing --cov-report=xml
+```
+
+The workflow uses read-only repository permissions and requires no custom
+secrets. The test jobs additionally have permission to request an OIDC identity
+token for Codecov. SonarQube integration and alignment of the legacy GitLab
+pipeline remain separate work.
+
+[Dependabot](.github/dependabot.yml) opens grouped pull requests each month with updates to the locked Python dependencies and to the GitHub Actions versions.
