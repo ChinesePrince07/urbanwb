@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 import toml
 
+from urbanwb.measure import _validate_runoff_storage_layer
+
 
 def read_parameter_measure(stat2_inp):
     """Reads parameters from the TOML-formated static form for measure.
@@ -215,6 +217,8 @@ def read_parameter_measure(stat2_inp):
         raise ValueError(
             "Error: runoff_to_stor_layer (Runoff from other areas into storage layer) can only be (1 or 3)"
         )
+    if choice:
+        _validate_runoff_storage_layer(num_stor_lvl, runoff_to_stor_layer)
 
     title = cf["title"]
     return {
@@ -543,6 +547,8 @@ def read_parameter_measure_csv(
         raise ValueError(
             "Error: runoff_to_stor_layer (Runoff from other areas into storage layer) can only be (1 or 3)"
         )
+    if choice:
+        _validate_runoff_storage_layer(num_stor_lvl, runoff_to_stor_layer)
 
     title = cf["title"]
     return {
